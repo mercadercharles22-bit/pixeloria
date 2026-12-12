@@ -527,6 +527,8 @@ const SHEETS={}; // id -> frame count of its loaded Pixelorama sheet
 function sprite(o,pose){
   const key=o.id+'|'+pose;if(SP[key])return SP[key];
   if(LEGACY[pose])return sprite(o,LEGACY[pose]);
+  // a creature (no colours to generate from) whose sheet hasn't downloaded yet: draw nothing this frame, don't cache it
+  if(!o.skin||!o.top||!o.hair){const c=document.createElement('canvas');c.width=SW;c.height=SH;return c;}
   const c=document.createElement('canvas');c.width=SW;c.height=SH;const g=c.getContext('2d');
   const X=12,Y=4;
   const R=(col,x,y,w=1,h=1)=>{g.fillStyle=col;g.fillRect(X+x,Y+y,w,h);};
@@ -2623,7 +2625,8 @@ function tvPortrait(){const g=$('tvPort').getContext('2d'),P=TV.img.port;g.image
     const m=Math.floor(TV.t*12)%3;if(F&&F.m&&talk&&m){g.fillStyle='#5a1a24';g.fillRect(2+(F.mx-sx)*2-1,4+bob+(F.my-sy)*2,4,m===1?2:4);}
     g.restore();}
   if(tvOk(P))g.drawImage(P,64,0,64,64,0,0,64,64);}
-function tvLoop(now){if(!TV.on)return;const dt=Math.min(.05,(now-TV.last)/1000);TV.last=now;if(TV.play)tvStep(dt);tvRender();TV.raf=requestAnimationFrame(tvLoop);}
+// next frame is booked first, so one bad frame can't freeze the video
+function tvLoop(now){if(!TV.on)return;TV.raf=requestAnimationFrame(tvLoop);const dt=Math.min(.05,(now-TV.last)/1000);TV.last=now;try{if(TV.play)tvStep(dt);tvRender();}catch(e){console.error(e);}}
 function tvBuildTL(){const tl=$('tvTL');if(tl.childElementCount)return;TV_CH.forEach((C,i)=>{const g=document.createElement('div');g.className='tvSeg';g.style.flex=String(tvChEst(C));g.title=(i+1)+'. '+C.title;
   g.innerHTML='<b></b>';g.onclick=e=>{e.stopPropagation();sfx('tap');tvJump(i);};tl.appendChild(g);});}
 $('tvC').onclick=tvTap;$('tvDlg').onclick=tvTap;
@@ -2701,7 +2704,7 @@ mkTick();setInterval(mkTick,1000); // marketplace: sales while you were away, th
 premPromo();
 if(!S.tut)startTut();
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tick(dt);requestAnimationFrame(loop);}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;try{tick(dt);}catch(e){console.error(e);}} // next frame booked first: one bad frame can't freeze the game
 requestAnimationFrame(loop);
 
 /* =================== DEV TESTING PANEL (F2) =================== */
