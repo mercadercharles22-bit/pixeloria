@@ -2708,8 +2708,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 requestAnimationFrame(loop);
 
 /* =================== DEV TESTING PANEL (F2) =================== */
-// Only on localhost / 127.0.0.1, or with ?dev in the URL. Remove or keep it off in the public build.
-const DEV_ON=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]dev\b/.test(location.search);
+// On localhost / 127.0.0.1, with ?dev in the URL, or in a test build: publish/build-game.ps1 sets DEV_BUILD to true
+// for the GitHub test build (run it with -NoDev to leave the panel off for a real launch).
+const DEV_BUILD=true;
+const DEV_ON=DEV_BUILD||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]dev\b/.test(location.search);
 (function devPanel(){
   if(!DEV_ON)return;
   const P=$('devP'),B=$('devBody');$('devB').style.display='block';
@@ -2778,7 +2780,7 @@ const DEV_ON=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]dev\b/.t
       <div class="ds">🏦 ECONOMY</div><div class="dr">${b('NEXT DAY','day')}${b('RESET TODAY COUNTER','today0')}${b('BLESSING ON/OFF','bless')}
         PLAYERS <input id="devPl" type="number" min="1" value="${S.eco.players}">${b('SET','playersIn')}</div>
       <div class="ds">💾 SAVE</div><div class="dr">${b('BACKUP','backup')}${b('RESTORE BACKUP','restore')}${b('EXPORT FILE','exportSave')}${b('IMPORT FILE','importSave')}${b('RESET GAME','reset','warn')}</div>
-      <div class="ds" style="color:#8f88c0;border:0">Keys: F2 or \` to open/close. Only shows on localhost.</div>`);
+      <div class="ds" style="color:#8f88c0;border:0">Keys: F2 or \` to open/close. ${DEV_BUILD?'Test build: everyone can use this panel. It only changes the save in this browser.':'Only shows on localhost.'}</div>`);
     $('devSave').onclick=()=>{S.noSave=!S.noSave;if(!S.noSave)saveGame();devRender();};
     B.querySelectorAll('[data-act]').forEach(el=>el.onclick=()=>{const [k,v]=el.dataset.act.split(',');
       if(k==='waveIn')return devAct('wave',+$('devW').value||1);if(k==='playersIn')return devAct('players',+$('devPl').value||1);
